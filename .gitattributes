@@ -1,0 +1,2 @@
+# The plan hash depends on its CRLF line endings: never convert them.
+analysis_plan.md -text

@@ -1,0 +1,15 @@
+model,scope,n_images,n_failed,failure_rate,failure_rate_gt_flag,n_pred_changed_by_cleaning
+medsam2_auto,ALL,488,53,0.10860655737704918,True,0
+medsam2_auto,Topcon_TRC_NW400,488,53,0.10860655737704918,True,0
+medsam2_oracle,ALL,488,0,0.0,False,0
+medsam2_oracle,Topcon_TRC_NW400,488,0,0.0,False,0
+nnunet,ALL,488,15,0.030737704918032786,False,0
+nnunet,Topcon_TRC_NW400,488,15,0.030737704918032786,False,0
+retfound_frozen,ALL,488,3,0.006147540983606557,False,0
+retfound_frozen,Topcon_TRC_NW400,488,3,0.006147540983606557,False,0
+retfound_lora,ALL,488,0,0.0,False,0
+retfound_lora,Topcon_TRC_NW400,488,0,0.0,False,0
+retfound_lora_orig,ALL,488,0,0.0,False,0
+retfound_lora_orig,Topcon_TRC_NW400,488,0,0.0,False,0
+unet_best,ALL,488,53,0.10860655737704918,True,0
+unet_best,Topcon_TRC_NW400,488,53,0.10860655737704918,True,0

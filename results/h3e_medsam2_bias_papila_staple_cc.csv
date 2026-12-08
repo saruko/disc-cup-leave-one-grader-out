@@ -1,0 +1,3 @@
+model,confirmatory,n,bias,bias_ci_low,bias_ci_high,bias_lt_minus_004_nominal,p_bias,logo_loa_diff,logo_loa_diff_ci_low,logo_loa_diff_ci_high,noninf_outcome_nominal,p_inferior,h3e_nominal,p_h3e,p_holm,reject_holm,h3e_confirmed
+medsam2_auto,True,435,0.06990518229842749,0.050125710080054,0.08847529338092598,False,1.0,0.3310887675147342,0.2943334169543839,0.3659368700257254,inferior,0.00019998000199980003,False,1.0,1.0,False,0.0
+medsam2_oracle,False,488,0.011314620099813495,0.009209473117778637,0.01346649703611225,False,1.0,-0.041792635508514225,-0.051653023395066715,-0.03189390566799222,noninferior,1.0,False,1.0,,,

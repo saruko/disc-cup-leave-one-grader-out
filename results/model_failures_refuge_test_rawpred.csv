@@ -1,0 +1,15 @@
+model,scope,n_images,n_failed,failure_rate,failure_rate_gt_flag,n_pred_changed_by_cleaning
+medsam2_auto,ALL,398,0,0.0,False,0
+medsam2_auto,Canon_CR2,398,0,0.0,False,0
+medsam2_oracle,ALL,398,0,0.0,False,0
+medsam2_oracle,Canon_CR2,398,0,0.0,False,0
+nnunet,ALL,398,0,0.0,False,0
+nnunet,Canon_CR2,398,0,0.0,False,0
+retfound_frozen,ALL,398,0,0.0,False,0
+retfound_frozen,Canon_CR2,398,0,0.0,False,0
+retfound_lora,ALL,398,0,0.0,False,0
+retfound_lora,Canon_CR2,398,0,0.0,False,0
+retfound_lora_orig,ALL,398,0,0.0,False,0
+retfound_lora_orig,Canon_CR2,398,0,0.0,False,0
+unet_best,ALL,398,0,0.0,False,0
+unet_best,Canon_CR2,398,0,0.0,False,0

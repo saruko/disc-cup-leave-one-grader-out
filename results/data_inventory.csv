@@ -1,0 +1,8 @@
+dataset,split_or_device,n_images,n_patients,rater_count_dist
+REFUGE,Training-400,400,,{7: 400}
+REFUGE,Validation-400,400,,{7: 400}
+REFUGE,Test-400,398,,{7: 398}
+Chaksu,Bosch,138,30,{4: 138}
+Chaksu,Forus,126,,{4: 126}
+Chaksu,Remidio,797,,{5: 797}
+PAPILA,Topcon_TRC_NW400,488,244,{2: 488}

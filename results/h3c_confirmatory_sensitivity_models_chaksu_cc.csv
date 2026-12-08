@@ -1,0 +1,2 @@
+model,device,n,loa_diff,loa_diff_ci_low,loa_diff_ci_high,noninf_outcome_nominal,p_noninf
+retfound_lora_orig,Remidio,796,0.043093867474836234,0.029304078365214526,0.057296835897092474,inconclusive,1.0

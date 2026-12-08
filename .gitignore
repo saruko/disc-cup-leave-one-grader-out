@@ -1,0 +1,14 @@
+__pycache__/
+*.pyc
+.pytest_cache/
+.venv/
+*.pt
+*.pth
+*.zip
+*.parquet
+*.npz
+*.nii.gz
+.env
+*.key
+paper/figures/
+paper/tables/
