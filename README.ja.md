@@ -19,8 +19,6 @@
 | `src/` | データの確認、学習、推論、評価、統計、作図 |
 | `tests/` | 合成データによる単体テスト（`pytest`） |
 | `results/` | 結果の表（CSV）。画像ごとの指標と評価者ごとの vCDR を含む |
-| `figures/` | `src/p4_plot.py` で作った確認用の図 |
-| `paper/` | 論文の図と表を `results/` から作るスクリプト |
 
 画像、マスク、モデルの重み、チェックポイント、予測マスクは含まない。データと重みは、それぞれの公開元から入手する（後述）。
 
@@ -94,13 +92,10 @@ cd src
 4. **評価・統計・作図**：`ds` ごとに実行する。
    - `python p4_eval.py --dataset ds`：Chákṣu の統計は患者内相関の解析に PAPILA を使うため、`papila` を `chaksu` より先に実行する。
    - `python p4_stats.py --dataset ds`：主解析と complete-case 解析（`*_cc.csv`）を出力する。ブートストラップは 10,000 回で、確認的検定は Holm 補正後の p で判定する。
-   - `python p4_plot.py --dataset ds`
+   - 必要なら `python p4_plot.py --dataset ds` で確認用の図を `figures/` に描く。
    - 感度分析では、`p4_eval.py` と `p4_stats.py` の両方に `--staple`（STAPLE の合議）または `--raw-pred`（予測を整形しない）を加える。
 5. **事後解析**：リポジトリの直下で `python src/posthoc_brightness.py` を実行し、画像の明るさと U-Net の乳頭 Dice の関係を調べる。
 6. **精度の見積もり**（データ不要）：`python p4_precision_sim.py` で、H3c の CI の半幅を見積もる。
-7. **論文の図と表**：リポジトリの直下で実行する。
-   - `python paper/make_figures.py`
-   - `python paper/make_tables.py`
 
 GPU を使う計算の結果は、ハードウェアとライブラリの版によってわずかに変わることがある。
 
@@ -116,3 +111,9 @@ GPU を使う計算の結果は、ハードウェアとライブラリの版に�
 | `h3d_*`、`h3e_*` | H3d：難しい画像と判定閾値。H3e：MedSAM2 の偏り |
 | `per_image_metrics_*`、`rater_vcdr_*` | モデルの画像ごとの指標と、評価者ごとの vCDR |
 | `*_staple`、`*_rawpred`、`*_cc`、`*_sensitivity_models_*` | 感度分析 |
+
+## ライセンス
+
+- ソースコード（`src/`、`tests/`）：MIT License（`LICENSE`）
+- 解析計画と結果（`analysis_plan.md`、`results/`）：CC BY 4.0（`LICENSE-CC-BY-4.0.md`）
+- CC BY 4.0 が及ぶのは、本研究で作ったものだけである。REFUGE、Chákṣu、PAPILA のデータは、各配布元の条件に従う。nnU-Net、MedSAM2、SAM 2、RETFound とその重みは含まず、それぞれのライセンスに従う。

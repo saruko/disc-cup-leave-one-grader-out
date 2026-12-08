@@ -19,8 +19,6 @@ A manuscript describing this work is in preparation. The citation will be added 
 | `src/` | Data checks, training, inference, evaluation, statistics and plotting |
 | `tests/` | Unit tests on synthetic data (`pytest`) |
 | `results/` | Result tables (CSV), including per-image metrics and the vCDR of each grader |
-| `figures/` | Diagnostic figures made by `src/p4_plot.py` |
-| `paper/` | Scripts that make the manuscript figures and tables from `results/` |
 
 The repository contains no images, masks, model weights, checkpoints or predicted masks. Obtain the data sets and weights from their original sources (see below).
 
@@ -94,13 +92,10 @@ cd src
 4. **Evaluation, statistics and plots.** For each `ds`:
    - `python p4_eval.py --dataset ds`. Run `papila` before `chaksu`, because the Chákṣu statistics use PAPILA for the within-patient correlation analysis.
    - `python p4_stats.py --dataset ds` writes the main analysis and the complete-case analysis (`*_cc.csv`). It uses 10,000 bootstrap replicates, and confirmatory tests are judged by Holm-adjusted p values.
-   - `python p4_plot.py --dataset ds`.
+   - Optionally, `python p4_plot.py --dataset ds` draws diagnostic plots in `figures/`.
    - For the sensitivity analyses, add `--staple` (STAPLE consensus) or `--raw-pred` (no post-processing of predictions) to both `p4_eval.py` and `p4_stats.py`.
 5. **Post hoc analysis.** From the repository root, `python src/posthoc_brightness.py` relates image brightness to U-Net disc Dice.
 6. **Precision simulation** (no data needed). `python p4_precision_sim.py` gives the expected CI half-width for H3c.
-7. **Manuscript figures and tables.** Run these from the repository root:
-   - `python paper/make_figures.py`
-   - `python paper/make_tables.py`
 
 GPU results can differ slightly between hardware and library versions.
 
@@ -116,3 +111,9 @@ GPU results can differ slightly between hardware and library versions.
 | `h3d_*`, `h3e_*` | H3d: difficult images and decision thresholds. H3e: MedSAM2 bias |
 | `per_image_metrics_*`, `rater_vcdr_*` | Per-image metrics of the models and the vCDR of each grader |
 | `*_staple`, `*_rawpred`, `*_cc`, `*_sensitivity_models_*` | Sensitivity analyses |
+
+## License
+
+- Source code (`src/`, `tests/`): MIT License (`LICENSE`).
+- Analysis plan and results (`analysis_plan.md`, `results/`): CC BY 4.0 (`LICENSE-CC-BY-4.0.md`).
+- CC BY 4.0 covers only the material created for this study. The REFUGE, Chákṣu and PAPILA data sets remain under their distributors' terms. nnU-Net, MedSAM2, SAM 2, RETFound and their weights are not included and are subject to their own licenses.
