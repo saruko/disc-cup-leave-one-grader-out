@@ -414,3 +414,56 @@ PAPILA（$|G|=2$）では1人を抜くと合議が単一評価者になるため
   - 計画どおりに学習した M3b（`retfound_lora_orig`）も同じ手順で推論・評価し、H3b〜H3d の感度分析として報告する。感度分析は Holm 補正の対象に含めない。
 - **ファイル**：計画どおりの M3b のチェックポイントと学習記録は、`checkpoints/retfound_lora_orig/` と `results/train_log_retfound_lora_orig_seed20261129.csv` に移した。`p4_train.py --model retfound_lora_orig` で同じ設定の学習を再現できる。感度分析の結果は、主解析の表とは別に `results/*_sensitivity_models_{tag}.csv` に出す。対象は H3b・H3c・H3d で、主解析の多数決・補完と complete-case の両方を出す。
 - **ハッシュ**：本節はハッシュの対象外なので、`PLAN_FROZEN_SHA256` は変わらない。
+
+### 2026-12-08：主な結果を見た後に加えた解析（事後解析）
+
+- **時点**：主解析と、事前に定めた感度分析の結果を見た後に、次の 7 つを加えた。計算は 2026-12-08 に行い、この記録は 2026-12-28 に書いた。
+- **扱い**：どれも事後解析として補足資料に示し、事前に定めた確認的判定（§5・§6）は変えない。新しい学習はしていない。5 と 6 では、学習済みのモデルで推論を追加した。
+
+1. **LoA のずれとばらつきへの分解**（`results/posthoc_bias_scatter.csv`）
+   - LoA_abs95 を、vCDR の差の平均とばらつき（1.96 SD）に分けて示す。多数決と STAPLE で行う。
+2. **確認的検定 17 個すべてでの区間の拡大**（`results/posthoc_cluster_all_chaksu.csv`）
+   - §5 H3c で Remidio だけに定めた拡大（1.18 倍と √2 倍）を、Chákṣu の 17 個の検定すべてに広げ、Holm 補正をやり直す。
+3. **REFUGE Test-400 での同数票の扱い**（`results/posthoc_refuge_parity_sensitivity.csv`）
+   - 評価者 7 人から 1 人を除くと 6 人になり、厳密な多数決に必要な票の割合が変わる。同数票を前景とする規則と、2 つの規則の vCDR を平均する対称な規則で、H3b を計算し直す。
+4. **H3a の基準と頭打ちの幅の変更**（`results/posthoc_h3a_plateau_sensitivity.csv`）
+   - 頭打ちの幅を 0.01 と 0.005 に狭める。また、$e_{\text{Dice}}$ の代わりに、評価用データで Dice が最大のチェックポイントを基準にする（幅 0.02・0.01・0.005）。後者は評価用データを使って選ぶので、実際の選択の方法にはならない。
+5. **検証用の LoA によるチェックポイントの選択**（`results/posthoc_h3a_val_loa_selection.csv`）
+   - U-Net の 3 シード × 40 エポックで REFUGE Validation-400 を推論し、vCDR の LoA が最小のチェックポイントを選んで、評価用データでの LoA を比べる。
+6. **ほぼ同一の評価者の組を残した解析**（`results/posthoc_nearcopy_h3b_chaksu.csv`、`posthoc_nearcopy_h3c_chaksu.csv`）
+   - §2.2 で除いた Remidio の 269 枚を残し、H3b（Chákṣu 1,330 枚）と H3c（Remidio 1,066 枚）を計算し直す。計画では人の LoA だけを求めると定めていたので、モデルの評価が追加にあたる。
+7. **画像の明るさ**（`src/posthoc_brightness.py` → `results/posthoc_brightness_by_dataset.csv`、`posthoc_brightness_papila_quartiles.csv`）
+   - データごとの明るさと、PAPILA での U-Net の失敗との関係を記述する。
+
+- **スクリプト**：1 と 2 は `src/posthoc_review_reagg.py`、3 は `src/posthoc_refuge_parity_fast.py`、5 と 6 は `src/posthoc_review_extra.py` と `src/posthoc_review_extra_part2.py` による。4 は `src/posthoc_h3a_plateau_sensitivity.py` による。4 のスクリプトは、元のものが残っていなかったため 2026-12-29 に書き直し、同じ表が得られることを確かめた。
+- **ハッシュ**：本節はハッシュの対象外なので、`PLAN_FROZEN_SHA256` は変わらない。
+
+### 2026-12-28：主な結果を見た後に加えた解析（事後解析）
+
+- **時点**：主解析と、事前に定めた感度分析の結果をすべて見た後に、次の 5 つを加えた。計算を先に行い、その後にこの記録を書いた。既存の注釈・予測・結果の表だけを使い、新しい学習と推論はしていない。
+- **扱い**：どれも事後解析（探索的）として報告し、仮説検定を行わず、Holm 補正の族に含めない。§5 の仮説と判定基準、§6 の確認的判定は変えない。主指標は LoA_abs95 のままとする。論文では LoA_abs95 を「外側の LoA（outer LoA）」と呼び、§5 H3b の「従来法」を「非対称な比較」と呼ぶ。
+- **報告の重点**：論文の中心を H3b（評価者との比べ方による比の変化）に置く。主要仮説は H3a のままであり、H3a〜H3e の結果はすべて報告する。この重点は、結果を見た後に決めた。
+
+1. **評価者をモデルに見立てた対照**（`src/posthoc_human_as_ai.py` → `results/posthoc_human_as_ai.csv`、`posthoc_human_as_ai_per_grader.csv`）
+   - 目的：従来法が、モデルの立場に置いた人も有利に見せるかを調べる。
+   - 方法：評価者 1 人をモデルとみなし、残りの評価者を基準として、従来法と LOGO の比を求める。多数決と STAPLE の両方で行う。対象は Chákṣu Remidio（797 枚・5人）と REFUGE Test-400（398 枚・7人）である。Forus と Bosch は 4 人で、LOGO の合議が 2 人になるため除いた。
+   - 要約の変更：最初は評価者にわたる幾何平均で要約した。結果を見た後に、$\text{LoA}_{\text{human}}$ の定義に合わせて中央値に替えた。両方を報告する。
+   - 分母は、本人を除いた評価者の組と、本人を含む全評価者の組の両方で求めて報告する。REFUGE の STAPLE では、分母によって結果が変わる（中央値 0.80 と 0.98）。
+2. **比の変化の分解**（`src/posthoc_ratio_decomposition.py` → `results/posthoc_ratio_decomposition.csv`。3 と 4 も同じ）
+   - 目的：従来法から LOGO への比の変化が、人の側とモデルの側のどちらから生じるかを示す。
+   - 方法：変化の倍率を、モデルの側（LOGO の LoA ÷ 全合議の LoA）と人の側（評価者の組の LoA ÷ 人の LOGO の LoA）の積に分ける。Chákṣu は全体と機種別に求める。
+3. **vCDR の算術平均による合議**
+   - 目的：多数決と STAPLE のほかの合議でも、比の変化が見られるかを調べる。
+   - 方法：評価者の vCDR の算術平均を基準とし、モデルの比と、1 の対照の比を求める。
+   - 修正：最初の計算では、評価者 $g$ が注釈していない Forus・Bosch の画像まで、モデルの LOGO の LoA に入っていた。§5 の規則に合わせて除き、Chákṣu 全体の増加率は 33.5–34.8% から 33.7–36.1% になった。
+4. **評価者を 1 人ずつ除いた解析**
+   - 目的：結果が特定の評価者に左右されるかを調べる。
+   - 方法：Chákṣu Remidio と REFUGE Test-400 で評価者を 1 人除き、多数決での比の変化を求め直す。人数の偶奇も変わるので、得られた範囲を不確実性の区間とはみなさない。
+5. **ばらつきだけの比較**（`src/posthoc_scatter_only.py` → `results/posthoc_scatter_only.csv`）
+   - 目的：REFUGE の STAPLE で比の変化が小さかった理由が、系統的なずれにあるかを調べる。この結果を見た後に加えた。
+   - 方法：LoA_abs95 の代わりに 1.96 SD を用いて、3 つの合議で比の変化を求める。
+   - REFUGE で、ほかの評価者との食い違いが最も大きい 2 人（Rater1・Rater7）を除いた計算も行う。結果を見て選んだ除外なので、記述にとどめる。
+   - REFUGE の多数決では、この指標にするとモデルの順位が変わる。このことも報告する。
+
+- **区間**：95% CI は 10,000 回のブートストラップのパーセンタイル法で求め、再抽出の単位は §6 に従う。2 と 3 は、最初は Chákṣu Bosch の患者 ID のある 59 枚も画像単位で再抽出していたので、患者単位に直した。点推定は変わらない。4 と、1 の評価者ごとの値には区間を付けない。
+- **ハッシュ**：本節はハッシュの対象外なので、`PLAN_FROZEN_SHA256` は変わらない。

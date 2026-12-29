@@ -7,7 +7,7 @@
 1. Dice 係数は、垂直 C/D 比（vCDR）の一致の代替指標になるか。
 2. セグメンテーションモデルを評価者とどう比べるべきか。
 
-2つ目の問いに対して、本研究は**評価者を1人ずつ除く比較（leave-one-grader-out、LOGO）**を提案する。評価者を1人ずつ順に除き、除いた評価者とモデルを、残りの評価者の同じ合議と比べる。一致は vCDR の 95% 一致限界（LoA）で測る。
+2つ目の問いに対して、本研究は**評価者を1人ずつ除く比較（leave-one-grader-out、LOGO）**を用いる。評価者を1人ずつ順に除き、除いた評価者とモデルを、残りの評価者の同じ合議と比べる。一致は vCDR の 95% 一致限界（LoA）で測る。
 
 この研究の論文は準備中である。出版されたら、ここに引用情報を加える。
 
@@ -39,7 +39,7 @@ python -c "from p4_config import plan_sha256; print(plan_sha256())"
 
 この値が `src/p4_config.py` の `PLAN_FROZEN_SHA256` と一致しないと、推論と統計は実行されない。ハッシュは改行コードに左右されるため、計画書は Windows の改行（CRLF）のまま保存し、`.gitattributes` でチェックアウト時にも変わらないようにした。
 
-計画からの逸脱は1件である。評価を行う前に、RETFound-LoRA の復号器の学習率を 3×10⁻⁴ に引き上げた。計画どおりのモデル（`retfound_lora_orig`）は感度分析として評価した。逸脱は `analysis_plan.md` の末尾に記録している。
+モデルの学習での計画からの逸脱は1件である。評価を行う前に、RETFound-LoRA の復号器の学習率を 3×10⁻⁴ に引き上げた。計画どおりのモデル（`retfound_lora_orig`）は感度分析として評価した。逸脱は、主な結果を見た後に加えた事後解析とあわせて、`analysis_plan.md` の末尾に記録している。
 
 ## 環境
 
@@ -94,7 +94,14 @@ cd src
    - `python p4_stats.py --dataset ds`：主解析と complete-case 解析（`*_cc.csv`）を出力する。ブートストラップは 10,000 回で、確認的検定は Holm 補正後の p で判定する。
    - 必要なら `python p4_plot.py --dataset ds` で確認用の図を `figures/` に描く。
    - 感度分析では、`p4_eval.py` と `p4_stats.py` の両方に `--staple`（STAPLE の合議）または `--raw-pred`（予測を整形しない）を加える。
-5. **事後解析**：リポジトリの直下で `python src/posthoc_brightness.py` を実行し、画像の明るさと U-Net の乳頭 Dice の関係を調べる。
+5. **事後解析**：主な結果を見た後に加えた解析で、確認的判定は変えない。
+   - `python posthoc_human_as_ai.py`：評価者をモデルに見立てて採点する。次の2つは、これが `$PLAN4_DATA/processed` に保存する合議の値を読むので、先に実行する。
+   - `python posthoc_ratio_decomposition.py`：比の変化を分解し、vCDR の算術平均による合議と、評価者を1人ずつ除いた解析を加える。
+   - `python posthoc_scatter_only.py`：ばらつき（1.96 SD）だけで比べ直す。
+   - `python posthoc_h3a_plateau_sensitivity.py`：Dice の頭打ちの幅を狭めた場合と、評価用データで Dice が最大のチェックポイントを基準にした場合の H3a を求める。
+   - `python posthoc_review_reagg.py`：LoA を系統的なずれとばらつきに分け、17 個の確認的検定の区間を広げ、PAPILA の患者背景を集計する。
+   - `python posthoc_review_extra.py`：評価者のマスクがほぼ同一の画像を残した解析、検証用の LoA によるチェックポイントの選択、REFUGE での同数票の扱いを変えた解析を行う。学習済みのモデルが要る。`posthoc_review_extra_part2.py` と `posthoc_refuge_parity_fast.py` は、それぞれ2つ目以降と3つ目の部分を速くした版である。
+   - リポジトリの直下で `python src/posthoc_brightness.py`：画像の明るさと U-Net の乳頭 Dice の関係を調べる。
 6. **精度の見積もり**（データ不要）：`python p4_precision_sim.py` で、H3c の CI の半幅を見積もる。
 
 GPU を使う計算の結果は、ハードウェアとライブラリの版によってわずかに変わることがある。
@@ -110,6 +117,7 @@ GPU を使う計算の結果は、ハードウェアとライブラリの版に�
 | `h3c_*` | H3c：LoA 差（モデル − 人）と非劣性 |
 | `h3d_*`、`h3e_*` | H3d：難しい画像と判定閾値。H3e：MedSAM2 の偏り |
 | `per_image_metrics_*`、`rater_vcdr_*` | モデルの画像ごとの指標と、評価者ごとの vCDR |
+| `posthoc_*` | 事後解析 |
 | `*_staple`、`*_rawpred`、`*_cc`、`*_sensitivity_models_*` | 感度分析 |
 
 ## ライセンス

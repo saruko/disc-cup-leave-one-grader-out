@@ -7,7 +7,7 @@ This repository holds the code, the frozen analysis plan and the results for a s
 1. Is the Dice coefficient a surrogate for agreement in the vertical cup-to-disc ratio (vCDR)?
 2. How should segmentation models be compared with human graders?
 
-For the second question, the study proposes a **leave-one-grader-out (LOGO)** comparison. Each grader in turn is left out, and both the left-out grader and the model are compared with the same consensus of the remaining graders. Agreement is the 95% limit of agreement (LoA) of vCDR.
+For the second question, the study uses a **leave-one-grader-out (LOGO)** comparison. Each grader in turn is left out, and both the left-out grader and the model are compared with the same consensus of the remaining graders. Agreement is the 95% limit of agreement (LoA) of vCDR.
 
 A manuscript describing this work is in preparation. The citation will be added here once it is published.
 
@@ -39,7 +39,7 @@ python -c "from p4_config import plan_sha256; print(plan_sha256())"
 
 Inference and statistics refuse to run unless the hash matches `PLAN_FROZEN_SHA256` in `src/p4_config.py`. The file is stored with Windows line endings (CRLF), and `.gitattributes` keeps them unchanged on checkout, because the hash depends on them.
 
-There was one deviation from the plan: the decoder learning rate of RETFound-LoRA was raised to 3×10⁻⁴ before any evaluation. The planned model (`retfound_lora_orig`) was evaluated as a sensitivity analysis. The deviation is recorded at the end of `analysis_plan.md`.
+There was one deviation from the plan in model training: the decoder learning rate of RETFound-LoRA was raised to 3×10⁻⁴ before any evaluation. The planned model (`retfound_lora_orig`) was evaluated as a sensitivity analysis. The deviation is recorded at the end of `analysis_plan.md`, together with the post hoc analyses that were added after the main results were known.
 
 ## Environment
 
@@ -94,7 +94,14 @@ cd src
    - `python p4_stats.py --dataset ds` writes the main analysis and the complete-case analysis (`*_cc.csv`). It uses 10,000 bootstrap replicates, and confirmatory tests are judged by Holm-adjusted p values.
    - Optionally, `python p4_plot.py --dataset ds` draws diagnostic plots in `figures/`.
    - For the sensitivity analyses, add `--staple` (STAPLE consensus) or `--raw-pred` (no post-processing of predictions) to both `p4_eval.py` and `p4_stats.py`.
-5. **Post hoc analysis.** From the repository root, `python src/posthoc_brightness.py` relates image brightness to U-Net disc Dice.
+5. **Post hoc analyses.** These were added after the main results were known and do not change the confirmatory decisions.
+   - `python posthoc_human_as_ai.py` scores each grader as if they were a model. Run it before the next two scripts, which read the consensus values it stores under `$PLAN4_DATA/processed`.
+   - `python posthoc_ratio_decomposition.py` decomposes the change in ratio, adds the arithmetic-mean vCDR consensus and removes one grader at a time.
+   - `python posthoc_scatter_only.py` repeats the comparison with scatter alone (1.96 SD).
+   - `python posthoc_h3a_plateau_sensitivity.py` repeats H3a with narrower Dice plateaus and with the checkpoint that has the highest Dice on the evaluation data.
+   - `python posthoc_review_reagg.py` splits the LoA into bias and scatter, widens the intervals of all 17 confirmatory tests and summarises the PAPILA demographics.
+   - `python posthoc_review_extra.py` keeps the images with near-identical grader masks, selects checkpoints by validation LoA and changes the handling of tied votes on REFUGE. It needs the trained models. `posthoc_review_extra_part2.py` and `posthoc_refuge_parity_fast.py` are faster versions of its second and third parts.
+   - From the repository root, `python src/posthoc_brightness.py` relates image brightness to U-Net disc Dice.
 6. **Precision simulation** (no data needed). `python p4_precision_sim.py` gives the expected CI half-width for H3c.
 
 GPU results can differ slightly between hardware and library versions.
@@ -110,6 +117,7 @@ GPU results can differ slightly between hardware and library versions.
 | `h3c_*` | H3c: LoA difference (model minus human) and non-inferiority |
 | `h3d_*`, `h3e_*` | H3d: difficult images and decision thresholds. H3e: MedSAM2 bias |
 | `per_image_metrics_*`, `rater_vcdr_*` | Per-image metrics of the models and the vCDR of each grader |
+| `posthoc_*` | Post hoc analyses |
 | `*_staple`, `*_rawpred`, `*_cc`, `*_sensitivity_models_*` | Sensitivity analyses |
 
 ## License

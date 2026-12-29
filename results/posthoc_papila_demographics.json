@@ -1,0 +1,30 @@
+{
+  "n_eyes": 488,
+  "n_patients": 244,
+  "diagnosis_eyes": {
+    "0": 333,
+    "1": 87,
+    "2": 68
+  },
+  "diagnosis_patients_max": {
+    "0": 163,
+    "1": 47,
+    "2": 34
+  },
+  "age_mean": 60.59016393442623,
+  "age_sd": 13.080160642826629,
+  "age_median": 62.0,
+  "age_iqr": [
+    52.0,
+    69.25
+  ],
+  "age_min_max": [
+    15.0,
+    90.0
+  ],
+  "sex_counts_raw": {
+    "1.0": 151,
+    "0.0": 93
+  },
+  "n_clinical_patients": 244
+}
